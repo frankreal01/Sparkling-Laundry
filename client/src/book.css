@@ -1,0 +1,24 @@
+.bk{min-height:100vh;background:var(--foam);padding-bottom:7rem}
+.bk-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1.25rem;background:var(--navy)}
+.bk-top a{color:#fff;text-decoration:none;font-weight:700}
+.bk-main{max-width:720px;margin:0 auto;padding:1.5rem 1.25rem}
+.bk-steps{display:flex;gap:.4rem;margin-bottom:1.4rem}
+.bk-steps span{flex:1;height:6px;border-radius:9px;background:var(--sky)}.bk-steps .on{background:var(--blue)}
+.bk h1{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:800;color:var(--navy);margin:0 0 .4rem}
+.bk-sub{color:#4a5680;margin:0 0 1.2rem}
+.bk-h{font-size:1.05rem;margin:1.4rem 0 .6rem;color:var(--navy)}
+.bk-grid{display:grid;gap:.75rem}
+.bk-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;width:100%;padding:1.05rem 1.1rem;border:2px solid transparent;border-radius:16px;background:#fff;font:inherit;color:inherit;cursor:pointer;box-shadow:0 2px 10px rgba(11,27,77,.06)}
+.bk-card[aria-pressed=true]{border-color:var(--blue);background:#f7faff}
+.bk-card strong,.bk-row strong{display:block}.bk-card small,.bk-row small,.bk-note small,.bk-bar small{display:block;color:#4a5680}
+.bk-tag{font-size:.8rem;font-weight:700;padding:.2rem .65rem;border-radius:99px;background:var(--sky);color:var(--blue);white-space:nowrap}
+.bk-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 1rem;background:#fff;border-radius:14px;margin-bottom:.5rem}
+.bk-qty{display:flex;align-items:center;gap:.6rem}
+.bk-qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1.4rem;font-weight:700;cursor:pointer}
+.bk-qty button:disabled{opacity:.35;cursor:default}
+.bk-qty output{min-width:1.6rem;text-align:center;font-weight:800}
+.bk-note{display:block;padding:1rem;border-radius:14px;background:#fff;border-left:4px solid var(--blue);margin:1rem 0 0}
+.bk-link{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;cursor:pointer;padding:0;margin-bottom:1rem}
+.bk-bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:.8rem 1.25rem calc(.8rem + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--sky)}
+.bk-bar .btn{background:var(--blue);color:#fff;border:0;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.bk-bar .btn:disabled{opacity:.4;cursor:not-allowed}
