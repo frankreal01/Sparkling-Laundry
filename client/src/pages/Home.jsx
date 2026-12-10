@@ -1,11 +1,12 @@
 import { services, why, coverage, phone } from '../data/content.js'
+import '../home.css'
 import hero from '../asset/hero.jpg'
 import trust from '../asset/trust.jpg'
 import servicesImg from '../asset/services.jpg'
 
 export default function Home() {
   return (
-    <>
+    <div className="hv">
       <header className="top">
         <a className="logo" href="#/"><strong>Sparkling</strong><small>Laundry Services</small></a>
         <nav aria-label="Main">
@@ -72,6 +73,6 @@ export default function Home() {
         <span>© Sparkling Laundry Services</span>
         <a href={phone.href}>{phone.label}</a>
       </footer>
-    </>
+    </div>
   )
 }
