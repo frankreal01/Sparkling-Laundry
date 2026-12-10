@@ -1,83 +1,140 @@
-import { useState } from 'react'
-import { services, why, coverage, phone } from '../data/content'
+import { useEffect, useState } from 'react'
+import { phone, serviceCards, benefits, coverage } from '../data/content'
+import { Icon } from '../components/Icon'
 import { Reveal, useScrolled } from '../ui'
 import '../home.css'
 import hero from '../asset/hero.jpg'
 import trust from '../asset/trust.jpg'
 import servicesImg from '../asset/services.jpg'
 
-const NAV = [['Services', '#services'], ['Why us', '#why'], ['Coverage', '#coverage'], ['Reviews', '#reviews']] as const
+const NAV = [['Services', '#services'], ['Why Us', '#why'], ['Coverage', '#coverage'], ['Reviews', '#reviews']] as const
 
 export default function Home() {
   const [open, setOpen] = useState(false)
   const scrolled = useScrolled()
+  const close = () => setOpen(false)
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey) }
+  }, [open])
 
   return (
-    <div className="hv">
-      <header className={`top${scrolled ? ' scrolled' : ''}`}>
-        <a className="logo" href="#/"><strong>Sparkling</strong><small>Laundry Services</small></a>
-        <nav id="menu" aria-label="Main" className={open ? 'open' : ''}>
-          {NAV.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
-        </nav>
-        <a className="btn small" href="#/book">Book Now</a>
-        <button className="burger" aria-label="Menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(o => !o)}><i /><i /></button>
+    <div className="hx">
+      <header className={`hx-head${scrolled ? ' is-scrolled' : ''}`}>
+        <div className="hx-wrap hx-bar">
+          <a className="hx-brand" href="#/" aria-label="Sparkling Laundry Services, home"><strong>Sparkling</strong><small>Laundry Services</small></a>
+          <nav className="hx-nav" aria-label="Main">{NAV.map(([t, h]) => <a key={h} href={h}>{t}</a>)}</nav>
+          <a className="hx-btn hx-primary hx-book" href="#/book">Book Now</a>
+          <button className="hx-burger" aria-label="Open menu" aria-expanded={open} aria-controls="hx-drawer" onClick={() => setOpen(true)}><Icon name="menu" size={24} /></button>
+        </div>
       </header>
 
+      <div className={`hx-scrim${open ? ' open' : ''}`} onClick={close} />
+      <aside id="hx-drawer" className={`hx-drawer${open ? ' open' : ''}`} aria-label="Menu">
+        <button className="hx-close" aria-label="Close menu" onClick={close}><Icon name="close" size={24} /></button>
+        {NAV.map(([t, h]) => <a key={h} href={h} onClick={close}>{t}</a>)}
+        <a className="hx-btn hx-primary" href="#/book" onClick={close}>Book Now</a>
+        <a className="hx-drawer-phone" href={phone.href}><Icon name="phone" size={18} /> {phone.label}</a>
+      </aside>
+
       <main>
-        <section className="hero">
-          <div className="hero-copy">
-            <h1>Stay clean, stay sparkling.</h1>
-            <p>Student-friendly laundry and ironing, collected from your door and returned neatly packaged.</p>
-            <div className="cta">
-              <a className="btn glow" href="#/book">Book Now</a>
-              <a className="textlink" href="#services">See our services</a>
+        <section className="hx-hero hx-dark">
+          <div className="hx-wrap hx-hero-grid">
+            <div className="hx-hero-copy">
+              <h1>Stay clean, stay sparkling.</h1>
+              <p>Professional laundry care, collected from your doorstep and returned neatly packaged.</p>
+              <div className="hx-cta">
+                <a className="hx-btn hx-light" href="#/book">Book Now</a>
+                <a className="hx-btn hx-ghost" href="#services">See Our Services</a>
+              </div>
+            </div>
+            <img className="hx-img hx-hero-img" src={hero} alt="Neatly folded white shirts in front of washing machines" />
+          </div>
+        </section>
+
+        <section className="hx-sec">
+          <div className="hx-wrap hx-split">
+            <Reveal><img className="hx-img" src={trust} alt="A team member checking a freshly pressed shirt" loading="lazy" decoding="async" /></Reveal>
+            <Reveal delay={100} className="hx-text">
+              <h2>Laundry without the trip</h2>
+              <p>Book online and we collect your laundry from your door, clean it with care, and bring it back neatly packaged. Track your order from the moment you book.</p>
+              <ul className="hx-ticks">
+                {['Collected from your doorstep', 'Professionally cleaned and pressed', 'Returned neatly packaged'].map(t => <li key={t}><Icon name="check" size={18} />{t}</li>)}
+              </ul>
+            </Reveal>
+          </div>
+        </section>
+
+        <section id="services" className="hx-sec hx-soft">
+          <div className="hx-wrap">
+            <Reveal className="hx-head2"><h2>Everything your laundry needs</h2><p>Choose a service when you book. Prices are shown only where confirmed.</p></Reveal>
+            <div className="hx-grid hx-services">
+              {serviceCards.map((s, i) => (
+                <Reveal key={s.title} delay={(i % 3) * 80}>
+                  <a className="hx-card" href="#/book">
+                    <span className="hx-ico"><Icon name={s.icon} /></span>
+                    <span className="hx-card-body"><strong>{s.title}</strong><span>{s.blurb}</span><em className={s.priced ? 'is-price' : ''}>{s.note}</em></span>
+                  </a>
+                </Reveal>
+              ))}
             </div>
           </div>
-          <img src={hero} alt="Neatly folded white shirts in front of washing machines" />
         </section>
 
-        <section className="intro wrap">
-          <Reveal><img src={trust} alt="A team member checking a freshly pressed shirt" loading="lazy" /></Reveal>
-          <Reveal delay={120}>
-            <h2>Laundry without the trip</h2>
-            <p>Book online, we collect your laundry, clean it, and bring it back neatly packaged. Track your order from the moment you book.</p>
-          </Reveal>
+        <section id="why" className="hx-sec">
+          <div className="hx-wrap">
+            <Reveal className="hx-head2"><h2>Why choose Sparkling</h2></Reveal>
+            <div className="hx-grid hx-benefits">
+              {benefits.map((b, i) => (
+                <Reveal key={b.title} delay={i * 100}>
+                  <div className="hx-card hx-benefit"><span className="hx-ico"><Icon name={b.icon} /></span><h3>{b.title}</h3><p>{b.text}</p></div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section id="services" className="wrap split">
-          <Reveal>
-            <h2>What we wash, iron and clean</h2>
-            <ul className="services">{services.map(s => <li key={s}>{s}</li>)}</ul>
-            <p className="price">Ironing only from ₦300 per piece.</p>
-          </Reveal>
-          <Reveal delay={120}><img src={servicesImg} alt="Pressed shirts, a suit and folded linens" loading="lazy" /></Reveal>
+        <section id="coverage" className="hx-sec hx-soft">
+          <div className="hx-wrap">
+            <Reveal className="hx-head2"><h2>Where we collect and deliver</h2></Reveal>
+            <div className="hx-grid hx-areas">
+              {coverage.areas.map(a => (
+                <Reveal key={a.name}><div className="hx-card hx-benefit"><span className="hx-ico"><Icon name="pin" /></span><h3>{a.name}</h3><p>{a.text}</p></div></Reveal>
+              ))}
+            </div>
+            <Reveal><p className="hx-note">{coverage.note} <a href={phone.href}>{phone.label}</a></p></Reveal>
+          </div>
         </section>
 
-        <section id="why" className="wrap">
-          <Reveal><h2>Why choose us</h2></Reveal>
-          <div className="why">{why.map((w, i) => <Reveal key={w.title} delay={i * 120}><h3>{w.title}</h3><p>{w.text}</p></Reveal>)}</div>
+        <section id="reviews" className="hx-sec">
+          <div className="hx-wrap">
+            <Reveal className="hx-head2"><h2>Customer reviews</h2></Reveal>
+            <Reveal><div className="hx-empty"><Icon name="star" size={26} /><strong>Reviews are coming soon</strong><p>We will share real feedback from real customers here.</p></div></Reveal>
+          </div>
         </section>
 
-        <section className="wrap">
-          <Reveal><div className="todo"><h3>Turnaround time</h3><p>Placeholder: turnaround time is still to be confirmed.</p></div></Reveal>
-        </section>
-
-        <section id="coverage" className="band">
-          <div className="wrap"><Reveal><h2>Service coverage</h2><p>{coverage}</p></Reveal></div>
-        </section>
-
-        <section id="reviews" className="wrap">
-          <Reveal><div className="todo"><h3>Customer reviews</h3><p>Placeholder: real customer reviews will appear here.</p></div></Reveal>
-        </section>
-
-        <section className="wrap final">
-          <Reveal><h2>Ready for fresh clothes?</h2><a className="btn glow" href="#/book">Book Now</a></Reveal>
+        <section className="hx-sec hx-tight">
+          <div className="hx-wrap">
+            <Reveal>
+              <div className="hx-final hx-dark">
+                <div><h2>Ready to get your laundry done?</h2><p>Book in a few taps. We handle the rest.</p><a className="hx-btn hx-light" href="#/book">Book Now</a></div>
+                <img className="hx-img" src={servicesImg} alt="Pressed shirts, a suit and folded linens" loading="lazy" decoding="async" />
+              </div>
+            </Reveal>
+          </div>
         </section>
       </main>
 
-      <footer>
-        <span>© Sparkling Laundry Services</span>
-        <a href={phone.href}>{phone.label}</a>
+      <footer className="hx-foot hx-dark">
+        <div className="hx-wrap hx-foot-grid">
+          <div><a className="hx-brand" href="#/"><strong>Sparkling</strong><small>Laundry Services</small></a><p>Professional laundry care, collected from your doorstep and returned neatly packaged.</p></div>
+          <nav aria-label="Footer"><h3>Explore</h3>{NAV.map(([t, h]) => <a key={h} href={h}>{t}</a>)}<a href="#/book">Book Now</a></nav>
+          <div><h3>Contact</h3><a href={phone.href}>{phone.label}</a><h3>Service area</h3><p>Collection and delivery across all hostels and beyond. Charges apply outside school hostels (Bus Stand and Ifite).</p></div>
+        </div>
+        <div className="hx-wrap hx-copy">© {new Date().getFullYear()} Sparkling Laundry Services</div>
       </footer>
     </div>
   )
