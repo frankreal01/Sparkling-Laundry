@@ -42,3 +42,4 @@ a.hx-card:hover .hx-ico{transform:rotate(-6deg) scale(1.1);background:var(--blue
 .bk .bk-qty button:not(:disabled):hover{background:var(--blue);color:#fff}.bk .bk-qty button:not(:disabled):active{transform:scale(.88)}
 .bk .bk-bar .btn{transition:transform .2s,box-shadow .2s,opacity .2s}
 .bk .bk-bar .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(23,71,224,.38)}
+.hx .hx-dark h1,.hx .hx-dark h2{color:#fff}
