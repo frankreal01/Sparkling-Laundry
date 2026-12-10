@@ -1,24 +1,40 @@
 import { useState } from 'react'
 import { options, catalog, naira, MIN_PIECES } from '../data/pricing.js'
 import { phone } from '../data/content.js'
+import { Pickup, Review, validate, initialInfo } from './Pickup.jsx'
 import '../book.css'
+
+const LABELS = ['Service', 'Items', 'Pickup', 'Review']
 
 export default function Book() {
   const [step, setStep] = useState(1)
   const [svc, setSvc] = useState(null)
   const [qty, setQty] = useState({})
   const [stain, setStain] = useState(false)
+  const [info, setInfo] = useState(initialInfo)
+  const [tried, setTried] = useState(false)
 
   const opt = options.find(o => o.id === svc)
   const cat = opt && catalog[opt.id]
   const rows = cat ? cat.groups.flatMap(g => g.items) : []
-  const count = rows.reduce((n, r) => n + (qty[r.id] || 0), 0)
-  const total = rows.reduce((n, r) => n + (qty[r.id] || 0) * r.price, 0)
+  const lines = rows.filter(r => qty[r.id]).map(r => ({ name: r.name, qty: qty[r.id], sub: qty[r.id] * r.price }))
+  const count = lines.reduce((n, l) => n + l.qty, 0)
+  const total = lines.reduce((n, l) => n + l.sub, 0)
   const short = cat ? Math.max(0, MIN_PIECES - count) : 0
-  const canGo = step === 1 ? !!svc : cat ? short === 0 : true
+  const canGo = step === 1 ? !!svc : step === 2 ? (cat ? short === 0 : true) : true
 
   const bump = (id, d) => setQty(q => ({ ...q, [id]: Math.max(0, (q[id] || 0) + d) }))
   const pick = id => { setSvc(id); setQty({}); setStain(false) }
+  const set = patch => setInfo(i => ({ ...i, ...patch }))
+  const go = n => { setStep(n); window.scrollTo(0, 0) }
+  const next = () => {
+    if (step === 3 && Object.keys(validate(info)).length) {
+      setTried(true)
+      setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 0)
+      return
+    }
+    go(step + 1)
+  }
 
   return (
     <div className="bk">
@@ -28,8 +44,11 @@ export default function Book() {
       </header>
 
       <main className="bk-main">
-        <div className="bk-steps" role="img" aria-label={`Step ${step} of 4`}>
-          {[1, 2, 3, 4].map(n => <span key={n} className={n <= step ? 'on' : ''} />)}
+        <div className="bk-prog">
+          <div className="bk-steps" aria-hidden="true">
+            {LABELS.map((l, n) => <span key={l} className={n < step ? 'on' : ''} />)}
+          </div>
+          <p>Step {step} of 4 · {LABELS[step - 1]}</p>
         </div>
 
         {step === 1 && (
@@ -49,7 +68,7 @@ export default function Book() {
 
         {step === 2 && (
           <>
-            <button className="bk-link" onClick={() => setStep(1)}>Back to services</button>
+            <button className="bk-link" onClick={() => go(1)}>Back to services</button>
             <h1>{opt.name}</h1>
             {cat ? (
               <>
@@ -86,23 +105,35 @@ export default function Book() {
 
         {step === 3 && (
           <>
-            <button className="bk-link" onClick={() => setStep(2)}>Back to items</button>
-            <h1>Pickup details</h1>
-            <p className="bk-note">Address, schedule and recurring booking are the next screens to build. No order has been created.</p>
+            <button className="bk-link" onClick={() => go(2)}>Back to items</button>
+            <h1>Pickup and delivery</h1>
+            <p className="bk-sub">Tell us how and when. It takes about a minute.</p>
+            <Pickup info={info} set={set} tried={tried} />
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <button className="bk-link" onClick={() => go(3)}>Back to pickup details</button>
+            <h1>Review your booking</h1>
+            <p className="bk-sub">Check everything. Tap Edit to change anything.</p>
+            <Review svcName={opt.name} lines={lines} total={total} stain={stain} quote={!cat} info={info} go={go} naira={naira} />
           </>
         )}
       </main>
 
-      {step < 3 && (
-        <div className="bk-bar">
-          <div>
-            {step === 1 && <strong>{opt ? opt.name : 'Select a service'}</strong>}
-            {step === 2 && cat && <><strong>{count} {count === 1 ? 'piece' : 'pieces'} · Estimated {naira(total)}</strong>{short > 0 && <small>Add {short} more to reach the minimum</small>}</>}
-            {step === 2 && !cat && <strong>Quote on request</strong>}
-          </div>
-          <button className="btn" disabled={!canGo} onClick={() => setStep(step + 1)}>Continue</button>
+      <div className="bk-bar">
+        <div>
+          {step === 1 && <strong>{opt ? opt.name : 'Select a service'}</strong>}
+          {step === 2 && cat && <><strong>{count} {count === 1 ? 'piece' : 'pieces'} · Estimated {naira(total)}</strong>{short > 0 && <small>Add {short} more to reach the minimum</small>}</>}
+          {step === 2 && !cat && <strong>Quote on request</strong>}
+          {step === 3 && <strong>{opt.name}{cat ? ` · ${naira(total)}` : ''}</strong>}
+          {step === 4 && <strong>{cat ? `Estimated ${naira(total)}` : 'Quote on request'}</strong>}
         </div>
-      )}
+        {step < 4
+          ? <button className="btn" disabled={!canGo} onClick={next}>Continue</button>
+          : <button className="btn" disabled>Confirm booking</button>}
+      </div>
     </div>
   )
 }
