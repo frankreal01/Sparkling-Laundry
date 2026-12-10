@@ -1,7 +1,7 @@
 import { services, why, coverage, phone } from '../data/content.js'
-import hero from '../asset/hero.jpg'
-import trust from '../asset/trust.jpg'
-import servicesImg from '../asset/services.jpg'
+import hero from '../assets/hero.jpg'
+import trust from '../assets/trust.jpg'
+import servicesImg from '../assets/services.jpg'
 
 export default function Home() {
   return (
