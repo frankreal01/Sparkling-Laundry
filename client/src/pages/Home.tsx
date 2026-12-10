@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { phone, serviceCards, benefits, coverage } from '../data/content'
 import { Icon } from '../components/Icon'
 import { Reveal, useScrolled } from '../ui'
@@ -13,6 +13,19 @@ export default function Home() {
   const [open, setOpen] = useState(false)
   const scrolled = useScrolled()
   const close = () => setOpen(false)
+  const bar = useRef<HTMLDivElement>(null)
+
+  // Thin reading-progress line under the header
+  useEffect(() => {
+    const on = () => {
+      const el = document.documentElement
+      const p = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight)
+      bar.current?.style.setProperty('--p', String(Math.min(1, Math.max(0, p))))
+    }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
@@ -27,16 +40,17 @@ export default function Home() {
         <div className="hx-wrap hx-bar">
           <a className="hx-brand" href="#/" aria-label="Sparkling Laundry Services, home"><strong>Sparkling</strong><small>Laundry Services</small></a>
           <nav className="hx-nav" aria-label="Main">{NAV.map(([t, h]) => <a key={h} href={h}>{t}</a>)}</nav>
-          <a className="hx-btn hx-primary hx-book" href="#/book">Book Now</a>
+          <a className="hx-btn hx-primary hx-glow hx-book" href="#/book">Book Now</a>
           <button className="hx-burger" aria-label="Open menu" aria-expanded={open} aria-controls="hx-drawer" onClick={() => setOpen(true)}><Icon name="menu" size={24} /></button>
         </div>
+        <div className="hx-progress" ref={bar} aria-hidden="true" />
       </header>
 
       <div className={`hx-scrim${open ? ' open' : ''}`} onClick={close} />
       <aside id="hx-drawer" className={`hx-drawer${open ? ' open' : ''}`} aria-label="Menu">
         <button className="hx-close" aria-label="Close menu" onClick={close}><Icon name="close" size={24} /></button>
         {NAV.map(([t, h]) => <a key={h} href={h} onClick={close}>{t}</a>)}
-        <a className="hx-btn hx-primary" href="#/book" onClick={close}>Book Now</a>
+        <a className="hx-btn hx-primary hx-glow" href="#/book" onClick={close}>Book Now</a>
         <a className="hx-drawer-phone" href={phone.href}><Icon name="phone" size={18} /> {phone.label}</a>
       </aside>
 
@@ -47,7 +61,7 @@ export default function Home() {
               <h1>Stay clean, stay sparkling.</h1>
               <p>Professional laundry care, collected from your doorstep and returned neatly packaged.</p>
               <div className="hx-cta">
-                <a className="hx-btn hx-light" href="#/book">Book Now</a>
+                <a className="hx-btn hx-light hx-glow" href="#/book">Book Now</a>
                 <a className="hx-btn hx-ghost" href="#services">See Our Services</a>
               </div>
             </div>
@@ -120,7 +134,7 @@ export default function Home() {
           <div className="hx-wrap">
             <Reveal>
               <div className="hx-final hx-dark">
-                <div><h2>Ready to get your laundry done?</h2><p>Book in a few taps. We handle the rest.</p><a className="hx-btn hx-light" href="#/book">Book Now</a></div>
+                <div><h2>Ready to get your laundry done?</h2><p>Book in a few taps. We handle the rest.</p><a className="hx-btn hx-light hx-glow" href="#/book">Book Now</a></div>
                 <img className="hx-img" src={servicesImg} alt="Pressed shirts, a suit and folded linens" loading="lazy" decoding="async" />
               </div>
             </Reveal>
