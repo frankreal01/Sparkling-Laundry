@@ -4,30 +4,32 @@
 @keyframes float{50%{transform:translateY(-8px)}}
 @keyframes pop{40%{transform:scale(1.4)}}
 .page{animation:fade .35s ease both}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
-/* Home */
-.hv .top{transition:box-shadow .3s,padding .3s}
-.hv .top.scrolled{box-shadow:0 8px 30px rgba(11,27,77,.3);padding-top:.5rem;padding-bottom:.5rem}
-.hv .hero-copy>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
-.hv .hero-copy>:nth-child(2){animation-delay:.12s}.hv .hero-copy>:nth-child(3){animation-delay:.24s}
-.hv .hero img{animation:imgIn 1.1s cubic-bezier(.2,.7,.2,1) .15s both,float 7s ease-in-out 1.3s infinite}
-.hv .btn{transition:transform .2s,box-shadow .2s}
-.hv .btn:hover{transform:translateY(-2px) scale(1.03)}.hv .btn:active{transform:scale(.97)}
-.hv .why .rv{transition:opacity .8s,transform .8s,box-shadow .3s}
-.hv .why .rv.in:hover{transform:translateY(-6px)}
-.hv .services li{transition:padding-left .25s,color .25s}.hv .services li:hover{padding-left:.6rem;color:var(--blue)}
-.hv .burger{display:none;flex-direction:column;justify-content:center;gap:6px;width:42px;height:42px;padding:0 11px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:transparent;cursor:pointer}
-.hv .burger i{display:block;height:2px;border-radius:2px;background:#fff;transition:transform .3s}
-.hv .burger[aria-expanded=true] i:first-child{transform:translateY(4px) rotate(45deg)}
-.hv .burger[aria-expanded=true] i:last-child{transform:translateY(-4px) rotate(-45deg)}
-@media (max-width:759px){
-.hv .burger{display:flex}
-.hv .btn.small{margin-left:auto}
-.hv .top nav{display:flex;position:absolute;top:100%;left:0;right:0;margin:0;flex-direction:column;gap:0;padding:.4rem 1.25rem 1rem;background:var(--navy);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s,visibility .25s}
-.hv .top nav.open{opacity:1;visibility:visible;transform:none}
-.hv .top nav a{padding:.9rem 0;border-bottom:1px solid rgba(255,255,255,.1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(92,168,255,.55),0 0 22px 2px rgba(92,168,255,.45)}50%{box-shadow:0 0 0 10px rgba(92,168,255,0),0 0 38px 8px rgba(92,168,255,.7)}}
+@keyframes drift{50%{transform:translate(-40px,30px) scale(1.12)}}
+@keyframes sheen{from{left:-60%}to{left:130%}}
+/* Home: button colours (beat the generic link colour rule) */
+.hx .hx-primary,.hx .hx-ghost{color:#fff}.hx .hx-light{color:var(--navy)}
+/* Glowing Book Now. The glow stays static when reduced motion is on. */
+.hx .hx-btn{position:relative;overflow:hidden}
+.hx .hx-glow{box-shadow:0 0 22px 2px rgba(92,168,255,.5);animation:glow 2.4s ease-in-out infinite}
+.hx .hx-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);opacity:0;pointer-events:none}
+.hx .hx-light::after{background:linear-gradient(100deg,transparent,rgba(36,86,216,.22),transparent)}
+.hx .hx-btn:hover::after{opacity:1;animation:sheen .8s ease}
+/* header */
+.hx-head{position:sticky}.hx-progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--blue);transform-origin:left;transform:scaleX(var(--p,0))}
+.hx-nav a{position:relative}.hx-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .25s}.hx-nav a:hover::after{transform:scaleX(1)}
+/* hero */
+.hx-hero{position:relative;overflow:hidden}.hx-hero-grid{position:relative;z-index:1}
+.hx-hero::before{content:"";position:absolute;width:560px;height:560px;right:-140px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(92,168,255,.3),transparent 65%);animation:drift 14s ease-in-out infinite;pointer-events:none}
+.hx-hero-img{animation:imgIn 1s cubic-bezier(.2,.7,.2,1) .1s both,float 7s ease-in-out 1.2s infinite}
+/* cards */
+.hx-ico{transition:transform .3s,background-color .3s,color .3s}
+a.hx-card:hover .hx-ico{transform:rotate(-6deg) scale(1.1);background:var(--blue);color:#fff}
+.hx-benefit{transition:transform .3s,box-shadow .3s,border-color .3s}.hx-benefit:hover{transform:translateY(-4px);border-color:#B9CBF5;box-shadow:0 14px 30px rgba(16,27,53,.08)}
+.hx-ticks li{transition:transform .25s}.hx-ticks li:hover{transform:translateX(4px)}
 
 /* Booking */
 .bk .bk-step{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
