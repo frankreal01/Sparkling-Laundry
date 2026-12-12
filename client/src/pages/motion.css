@@ -1,0 +1,56 @@
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes imgIn{from{opacity:0;transform:scale(1.06) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes pop{40%{transform:scale(1.4)}}
+.page{animation:fade .35s ease both}
+.rv{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(92,168,255,.55),0 0 22px 2px rgba(92,168,255,.45)}50%{box-shadow:0 0 0 10px rgba(92,168,255,0),0 0 38px 8px rgba(92,168,255,.7)}}
+@keyframes drift{50%{transform:translate(-40px,30px) scale(1.12)}}
+@keyframes sheen{from{left:-60%}to{left:130%}}
+/* Home: button colours (beat the generic link colour rule) */
+.hx .hx-primary,.hx .hx-ghost{color:#fff}.hx .hx-light{color:var(--navy)}
+/* Glowing Book Now. The glow stays static when reduced motion is on. */
+.hx .hx-btn{position:relative;overflow:hidden}
+.hx .hx-glow{box-shadow:0 0 22px 2px rgba(92,168,255,.5);animation:glow 2.4s ease-in-out infinite}
+.hx .hx-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);opacity:0;pointer-events:none}
+.hx .hx-light::after{background:linear-gradient(100deg,transparent,rgba(36,86,216,.22),transparent)}
+.hx .hx-btn:hover::after{opacity:1;animation:sheen .8s ease}
+/* header */
+.hx-head{position:sticky}.hx-progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--blue);transform-origin:left;transform:scaleX(var(--p,0))}
+.hx-nav a{position:relative}.hx-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .25s}.hx-nav a:hover::after{transform:scaleX(1)}
+/* hero */
+.hx-hero{position:relative;overflow:hidden}.hx-hero-grid{position:relative;z-index:1}
+.hx-hero::before{content:"";position:absolute;width:560px;height:560px;right:-140px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(92,168,255,.3),transparent 65%);animation:drift 14s ease-in-out infinite;pointer-events:none}
+.hx-hero-img{animation:imgIn 1s cubic-bezier(.2,.7,.2,1) .1s both,float 7s ease-in-out 1.2s infinite}
+/* cards */
+.hx-ico{transition:transform .3s,background-color .3s,color .3s}
+a.hx-card:hover .hx-ico{transform:rotate(-6deg) scale(1.1);background:var(--blue);color:#fff}
+.hx-benefit{transition:transform .3s,box-shadow .3s,border-color .3s}.hx-benefit:hover{transform:translateY(-4px);border-color:#B9CBF5;box-shadow:0 14px 30px rgba(16,27,53,.08)}
+.hx-ticks li{transition:transform .25s}.hx-ticks li:hover{transform:translateX(4px)}
+
+/* Booking */
+.bk .bk-step{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.bk .bk-step .bk-card{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.bk .bk-card{transition:border-color .18s,box-shadow .18s,transform .2s}
+.bk .bk-card:hover{transform:translateY(-2px)}.bk .bk-card:active{transform:scale(.99)}
+.bk .bk-steps span{transition:background-color .5s}
+.bk .pop{display:inline-block;animation:pop .28s ease}
+.bk .bk-qty button{transition:transform .15s,background-color .18s,color .18s}
+.bk .bk-qty button:not(:disabled):hover{background:var(--blue);color:#fff}.bk .bk-qty button:not(:disabled):active{transform:scale(.88)}
+.bk .bk-bar .btn{transition:transform .2s,box-shadow .2s,opacity .2s}
+.bk .bk-bar .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(23,71,224,.38)}
+
+/* Headings inside dark sections stay white */
+.hx .hx-dark h1,.hx .hx-dark h2{color:#fff}
+
+/* Booking cart */
+.bk .bk-end{display:flex;align-items:center;gap:.6rem}
+.bk .bk-check{width:26px;height:26px;border-radius:50%;border:2px solid #c3cfe6;display:grid;place-items:center;flex:none;color:#fff;font-size:.9rem;font-weight:800;transition:background-color .2s,border-color .2s}
+.bk .bk-card[aria-pressed=true] .bk-check{background:var(--blue);border-color:var(--blue)}
+.bk .bk-svc-h{font-size:1.25rem;margin:1.8rem 0 .2rem;color:var(--navy)}
+.bk .bk-svc-name{font-weight:700;margin:.6rem 0 .2rem;color:var(--blue)}
+.bk .bk-cart{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1rem 1.2rem;margin-top:1.6rem}
+.bk .bk-cart .bk-h{margin-top:0}.bk .bk-cart p{margin:.35rem 0}

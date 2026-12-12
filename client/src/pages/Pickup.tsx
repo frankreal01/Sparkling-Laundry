@@ -6,7 +6,7 @@ export type Info = {
   date: string; time: string; repeat: boolean; freq: string
   name: string; phone: string; area: string; address: string; notes: string
 }
-export type Line = { name: string; qty: number; sub: number }
+export type Line = { service: string; name: string; qty: number; sub: number }
 
 export const initialInfo: Info = {
   handover: 'pickup', ret: 'deliver', when: 'asap', date: '', time: '',
@@ -114,8 +114,8 @@ export function Pickup({ info, set, tried }: { info: Info; set: (p: Partial<Info
 const fmtDate = (d: string) => new Date(d + 'T00:00').toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' })
 const fmtTime = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` }
 
-export function Review({ svcName, lines, total, stain, quote, info, go, naira }: {
-  svcName: string; lines: Line[]; total: number; stain: boolean; quote: boolean; info: Info
+export function Review({ services, quotes, lines, total, stain, info, go, naira }: {
+  services: string[]; quotes: string[]; lines: Line[]; total: number; stain: boolean; info: Info
   go: (n: number) => void; naira: (n: number) => string
 }) {
   const shown = useCountUp(total)
@@ -127,11 +127,17 @@ export function Review({ svcName, lines, total, stain, quote, info, go, naira }:
   )
   return (
     <>
-      <Sec title="Service and items" step={quote ? 1 : 2}>
-        <p><strong>{svcName}</strong></p>
-        {quote ? <p>Quote requested. You will see the price before you pay.</p> : (
+      <Sec title="Services and items" step={lines.length ? 2 : 1}>
+        <p><strong>{services.join(', ')}</strong></p>
+        {services.filter(s => lines.some(l => l.service === s)).map(s => (
+          <div key={s}>
+            <p className="bk-svc-name">{s}</p>
+            {lines.filter(l => l.service === s).map(l => <p className="bk-line" key={l.name}><span>{l.qty} × {l.name}</span><span>{naira(l.sub)}</span></p>)}
+          </div>
+        ))}
+        {quotes.length > 0 && <p>Quote requested for {quotes.join(', ')}. You will see the price before you pay.</p>}
+        {lines.length > 0 && (
           <>
-            {lines.map(l => <p className="bk-line" key={l.name}><span>{l.qty} × {l.name}</span><span>{naira(l.sub)}</span></p>)}
             <p className="bk-line bk-total"><span>Estimated total</span><span>{naira(shown)}</span></p>
             <small>Final amount is confirmed at pickup.{stain ? ' Deep-stain charges are confirmed before you pay.' : ''}</small>
           </>
