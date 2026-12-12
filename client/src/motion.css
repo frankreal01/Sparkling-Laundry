@@ -42,4 +42,15 @@ a.hx-card:hover .hx-ico{transform:rotate(-6deg) scale(1.1);background:var(--blue
 .bk .bk-qty button:not(:disabled):hover{background:var(--blue);color:#fff}.bk .bk-qty button:not(:disabled):active{transform:scale(.88)}
 .bk .bk-bar .btn{transition:transform .2s,box-shadow .2s,opacity .2s}
 .bk .bk-bar .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(23,71,224,.38)}
+
+/* Headings inside dark sections stay white */
 .hx .hx-dark h1,.hx .hx-dark h2{color:#fff}
+
+/* Booking cart */
+.bk .bk-end{display:flex;align-items:center;gap:.6rem}
+.bk .bk-check{width:26px;height:26px;border-radius:50%;border:2px solid #c3cfe6;display:grid;place-items:center;flex:none;color:#fff;font-size:.9rem;font-weight:800;transition:background-color .2s,border-color .2s}
+.bk .bk-card[aria-pressed=true] .bk-check{background:var(--blue);border-color:var(--blue)}
+.bk .bk-svc-h{font-size:1.25rem;margin:1.8rem 0 .2rem;color:var(--navy)}
+.bk .bk-svc-name{font-weight:700;margin:.6rem 0 .2rem;color:var(--blue)}
+.bk .bk-cart{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1rem 1.2rem;margin-top:1.6rem}
+.bk .bk-cart .bk-h{margin-top:0}.bk .bk-cart p{margin:.35rem 0}
