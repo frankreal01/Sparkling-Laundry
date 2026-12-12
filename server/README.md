@@ -1,10 +1,9 @@
 # Sparkling Laundry API
 
-Express API, deployed on Vercel as its own project. Endpoints:
+Express API deployed on Vercel. The entry point is `src/index.ts`, which exports the Express app.
 
-- `GET /api/health`
-- `GET /api/prices` (active services and prices from Supabase)
-- `POST /api/bookings` (validates, prices from the database, saves the order)
+- `GET /health` status
+- `GET /catalog` services and prices from Supabase
+- `POST /bookings` creates a booking (needs `SUPABASE_SERVICE_ROLE_KEY`)
 
-Environment variables (set in Vercel, never in GitHub): see `.env.example`.
-`SUPABASE_SERVICE_ROLE_KEY` is a secret. It lives only in Vercel's environment settings.
+Environment variables are listed in `.env.example`. Real values go in the Vercel project settings, never in GitHub.
