@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Home from './pages/Home'
 import Book from './pages/Book'
+
+// Loaded only when someone opens /#/admin, so customers never download admin code.
+const Admin = lazy(() => import('./pages/Admin'))
 
 export default function App() {
   const [route, setRoute] = useState<string>(window.location.hash)
@@ -14,6 +17,12 @@ export default function App() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const book = route === '#/book'
-  return <div key={book ? 'book' : 'home'} className="page">{book ? <Book /> : <Home />}</div>
+
+  const page = route === '#/admin' ? 'admin' : route === '#/book' ? 'book' : 'home'
+  return (
+    <div key={page} className="page">
+      {page === 'admin' ? <Suspense fallback={<p style={{ padding: '2rem' }}>Loading…</p>}><Admin /></Suspense>
+        : page === 'book' ? <Book /> : <Home />}
+    </div>
+  )
 }
