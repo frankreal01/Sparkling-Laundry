@@ -151,7 +151,7 @@ export function Review({ services, quotes, lines, total, stain, info, go, naira 
       <Sec title="Contact" step={3}>
         <p>{info.name} · {info.phone}</p>{info.notes && <p>{info.notes}</p>}
       </Sec>
-      <p className="bk-note">Confirming a booking and paying with Paystack will work once the backend is connected. Nothing has been sent or charged.</p>
+      <p className="bk-note">Tap Confirm booking to send your request. Online payment with Paystack is coming soon.</p>
     </>
   )
 }

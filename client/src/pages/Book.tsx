@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { options, catalog, naira, MIN_PIECES } from '../data/pricing'
+import { useEffect, useState } from 'react'
+import { options as localOptions, catalog as localCatalog, naira, MIN_PIECES } from '../data/pricing'
+import { fetchCatalog, createBooking, type Catalog, type BookingResult } from '../api'
 import { phone } from '../data/content'
 import { Pickup, Review, validate, initialInfo, type Info, type Line } from './Pickup'
 import { useCountUp } from '../ui'
 import '../book.css'
+import '../book-api.css'
 
 const LABELS = ['Services', 'Items', 'Pickup', 'Review']
 
@@ -14,6 +16,22 @@ export default function Book() {
   const [stain, setStain] = useState(false)
   const [info, setInfo] = useState(initialInfo)
   const [tried, setTried] = useState(false)
+  const [data, setData] = useState<Catalog | null>(null)
+  const [offline, setOffline] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState<BookingResult | null>(null)
+
+  // Services and prices come from the database through the API.
+  useEffect(() => {
+    let live = true
+    fetchCatalog()
+      .then(d => { if (live) setData(d) })
+      .catch(() => { if (live) { setData({ options: localOptions, catalog: localCatalog }); setOffline(true) } })
+    return () => { live = false }
+  }, [])
+  const options = data?.options ?? []
+  const catalog = data?.catalog ?? {}
 
   // The cart: every selected service, its items, and one combined total.
   const chosen = options.filter(o => picked.includes(o.id))
@@ -41,6 +59,50 @@ export default function Book() {
     go(step + 1)
   }
 
+  const submit = async () => {
+    setError('')
+    setSubmitting(true)
+    const items = priced.flatMap(o => catalog[o.id].groups.flatMap(g => g.items))
+      .filter(r => qty[r.id]).map(r => ({ id: r.id, qty: qty[r.id] }))
+    const later = info.when === 'later'
+    const needsAddress = info.handover === 'pickup' || info.ret === 'deliver'
+    try {
+      const result = await createBooking({
+        customer_name: info.name.trim(), customer_phone: info.phone.trim(),
+        handover: info.handover, return_method: info.ret,
+        area: needsAddress ? info.area.trim() : '', address: needsAddress ? info.address.trim() : '', notes: info.notes.trim(),
+        schedule_type: info.when, scheduled_date: later ? info.date : null, scheduled_time: later ? info.time : null,
+        is_recurring: info.repeat, repeat_frequency: info.repeat ? info.freq : null,
+        has_deep_stains: stain, services: picked, items,
+      })
+      setDone(result)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'We could not save your booking. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="bk">
+        <header className="bk-top"><a href="#/">Sparkling Laundry</a><a href={phone.href}>Call {phone.label}</a></header>
+        <main className="bk-main bk-done">
+          <div className="bk-step">
+            <span className="bk-badge" aria-hidden="true">✓</span>
+            <h1>Booking received</h1>
+            <p className="bk-sub">Thank you, {info.name.trim().split(' ')[0]}. Keep your reference below. We will confirm the details with you.</p>
+            <div className="bk-ref"><small>Booking reference</small><strong>{done.reference}</strong></div>
+            <p className="bk-line"><span>Estimated total</span><span>{done.estimated_total ? naira(done.estimated_total) : 'Quote on request'}</span></p>
+            <p className="bk-note">Final amount is confirmed at pickup. Online payment with Paystack is coming soon.</p>
+            <a className="bk-cta" href="#/">Back to home</a>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="bk">
       <header className="bk-top">
@@ -61,6 +123,8 @@ export default function Book() {
             <>
               <h1>What do you need today?</h1>
               <p className="bk-sub">Select one or more services. Your total updates as you add items.</p>
+              {!data && <p className="bk-note" role="status">Loading services…</p>}
+              {offline && <p className="bk-note">We could not load live prices, so you are seeing saved prices. Booking may not work right now.</p>}
               <div className="bk-grid">
                 {options.map((o, i) => {
                   const on = picked.includes(o.id)
@@ -143,6 +207,7 @@ export default function Book() {
               <h1>Review your booking</h1>
               <p className="bk-sub">Check everything. Tap Edit to change anything.</p>
               <Review services={chosen.map(o => o.name)} quotes={quotes.map(o => o.name)} lines={lines} total={total} stain={stain} info={info} go={go} naira={naira} />
+              {error && <p className="bk-alert" role="alert">{error}</p>}
             </>
           )}
         </div>
@@ -156,7 +221,7 @@ export default function Book() {
         </div>
         {step < 4
           ? <button className="btn" disabled={!canGo} onClick={next}>Continue</button>
-          : <button className="btn" disabled>Confirm booking</button>}
+          : <button className="btn" disabled={submitting} onClick={submit}>{submitting ? 'Confirming…' : 'Confirm booking'}</button>}
       </div>
     </div>
   )
