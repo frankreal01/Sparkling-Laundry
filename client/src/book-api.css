@@ -1,0 +1,7 @@
+.bk .bk-alert{margin:1.2rem 0 0;padding:1rem 1.1rem;border-radius:14px;background:#FEF3F2;border:1px solid #FDA29B;color:#912018;font-weight:600}
+.bk .bk-done{text-align:center}
+.bk .bk-badge{display:grid;place-items:center;width:72px;height:72px;margin:1rem auto 1.2rem;border-radius:50%;background:var(--blue);color:#fff;font-size:2rem;font-weight:800;box-shadow:0 0 0 10px rgba(36,86,216,.12)}
+.bk .bk-ref{margin:1.4rem auto;padding:1.1rem 1.4rem;max-width:20rem;border-radius:var(--r);background:#fff;box-shadow:var(--shadow)}
+.bk .bk-ref small{display:block}.bk .bk-ref strong{display:block;margin-top:.2rem;font-size:1.7rem;letter-spacing:.06em;color:var(--navy)}
+.bk .bk-done .bk-note{text-align:left}
+.bk .bk-cta{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:1.6rem;padding:0 1.9rem;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none}
