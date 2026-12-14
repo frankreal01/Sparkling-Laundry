@@ -4,6 +4,7 @@ import { fetchCatalog, createBooking, type Catalog, type BookingResult } from '.
 import { phone } from '../data/content'
 import { Pickup, Review, validate, initialInfo, type Info, type Line } from './Pickup'
 import { useCountUp } from '../ui'
+import { readAuthHint } from '../authHint'
 import '../book.css'
 import '../book-api.css'
 
@@ -14,7 +15,7 @@ export default function Book() {
   const [picked, setPicked] = useState<string[]>([])
   const [qty, setQty] = useState<Record<string, number>>({})
   const [stain, setStain] = useState(false)
-  const [info, setInfo] = useState(initialInfo)
+  const [info, setInfo] = useState<Info>({ ...initialInfo, name: readAuthHint()?.name ?? '' })
   const [tried, setTried] = useState(false)
   const [data, setData] = useState<Catalog | null>(null)
   const [offline, setOffline] = useState(false)
@@ -67,6 +68,11 @@ export default function Book() {
     const later = info.when === 'later'
     const needsAddress = info.handover === 'pickup' || info.ret === 'deliver'
     try {
+      let token: string | undefined
+      if (readAuthHint()) {
+        const { supabase } = await import('../supabase')
+        token = (await supabase.auth.getSession()).data.session?.access_token
+      }
       const result = await createBooking({
         customer_name: info.name.trim(), customer_phone: info.phone.trim(),
         handover: info.handover, return_method: info.ret,
@@ -74,7 +80,7 @@ export default function Book() {
         schedule_type: info.when, scheduled_date: later ? info.date : null, scheduled_time: later ? info.time : null,
         is_recurring: info.repeat, repeat_frequency: info.repeat ? info.freq : null,
         has_deep_stains: stain, services: picked, items,
-      })
+      }, token)
       setDone(result)
       window.scrollTo({ top: 0, behavior: 'instant' })
     } catch (e) {
@@ -96,6 +102,7 @@ export default function Book() {
             <div className="bk-ref"><small>Booking reference</small><strong>{done.reference}</strong></div>
             <p className="bk-line"><span>Estimated total</span><span>{done.estimated_total ? naira(done.estimated_total) : 'Quote on request'}</span></p>
             <p className="bk-note">Final amount is confirmed at pickup. Online payment with Paystack is coming soon.</p>
+            {!readAuthHint() && <p className="bk-note">Want to see your orders later? <a href="#/signin">Create an account</a> before your next booking.</p>}
             <a className="bk-cta" href="#/">Back to home</a>
           </div>
         </main>

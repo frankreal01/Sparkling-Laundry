@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { phone, serviceCards, benefits, coverage } from '../data/content'
 import { Icon } from '../components/Icon'
+import { readAuthHint } from '../authHint'
 import { Reveal, useScrolled } from '../ui'
 import '../home.css'
+import '../auth.css'
 import hero from '../asset/hero.jpg'
 import trust from '../asset/trust.jpg'
 import servicesImg from '../asset/services.jpg'
@@ -12,6 +14,7 @@ const NAV = [['Services', '#services'], ['Why Us', '#why'], ['Coverage', '#cover
 export default function Home() {
   const [open, setOpen] = useState(false)
   const scrolled = useScrolled()
+  const hint = readAuthHint()
   const close = () => setOpen(false)
   const bar = useRef<HTMLDivElement>(null)
 
@@ -41,6 +44,7 @@ export default function Home() {
           <a className="hx-brand" href="#/" aria-label="Sparkling Laundry Services, home"><strong>Sparkling</strong><small>Laundry Services</small></a>
           <nav className="hx-nav" aria-label="Main">{NAV.map(([t, h]) => <a key={h} href={h}>{t}</a>)}</nav>
           <a className="hx-btn hx-primary hx-glow hx-book" href="#/book">Book Now</a>
+          <a className="hx-account" href={hint ? '#/account' : '#/signin'} aria-label={hint ? 'My account' : 'Sign in'}><Icon name="user" size={20} /><span>{hint ? 'Account' : 'Sign in'}</span></a>
           <button className="hx-burger" aria-label="Open menu" aria-expanded={open} aria-controls="hx-drawer" onClick={() => setOpen(true)}><Icon name="menu" size={24} /></button>
         </div>
         <div className="hx-progress" ref={bar} aria-hidden="true" />
@@ -50,6 +54,7 @@ export default function Home() {
       <aside id="hx-drawer" className={`hx-drawer${open ? ' open' : ''}`} aria-label="Menu">
         <button className="hx-close" aria-label="Close menu" onClick={close}><Icon name="close" size={24} /></button>
         {NAV.map(([t, h]) => <a key={h} href={h} onClick={close}>{t}</a>)}
+        <a href={hint ? '#/account' : '#/signin'} onClick={close}>{hint ? 'My account' : 'Sign in'}</a>
         <a className="hx-btn hx-primary hx-glow" href="#/book" onClick={close}>Book Now</a>
         <a className="hx-drawer-phone" href={phone.href}><Icon name="phone" size={18} /> {phone.label}</a>
       </aside>
