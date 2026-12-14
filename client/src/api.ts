@@ -24,14 +24,14 @@ export async function fetchCatalog(): Promise<Catalog> {
 }
 
 /** Saves a booking. Throws an Error with a customer-friendly message. */
-export async function createBooking(payload: BookingPayload): Promise<BookingResult> {
+export async function createBooking(payload: BookingPayload, token?: string): Promise<BookingResult> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 20000)
   let res: Response
   try {
     res = await fetch(`${BASE}/bookings`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(payload),
       signal: ctrl.signal,
     })

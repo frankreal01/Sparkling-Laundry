@@ -2,8 +2,10 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import Home from './pages/Home'
 import Book from './pages/Book'
 
-// Loaded only when someone opens /#/admin, so customers never download admin code.
+// Loaded only when needed, so the public pages stay light.
 const Admin = lazy(() => import('./pages/Admin'))
+const SignIn = lazy(() => import('./pages/SignIn'))
+const Account = lazy(() => import('./pages/Account'))
 
 export default function App() {
   const [route, setRoute] = useState<string>(window.location.hash)
@@ -18,11 +20,22 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
 
-  const page = route === '#/admin' ? 'admin' : route === '#/book' ? 'book' : 'home'
+  // Google and email links bring people back as /?code=... and finish sign-in on the sign-in page.
+  const sp = new URLSearchParams(window.location.search)
+  const authReturn = sp.has('code') || sp.has('error')
+  const page = authReturn ? 'signin'
+    : route === '#/admin' ? 'admin'
+    : route === '#/signin' ? 'signin'
+    : route === '#/account' ? 'account'
+    : route === '#/book' ? 'book' : 'home'
+
   return (
     <div key={page} className="page">
-      {page === 'admin' ? <Suspense fallback={<p style={{ padding: '2rem' }}>Loading…</p>}><Admin /></Suspense>
-        : page === 'book' ? <Book /> : <Home />}
+      {page === 'home' ? <Home /> : page === 'book' ? <Book /> : (
+        <Suspense fallback={<p style={{ padding: '2rem' }}>Loading…</p>}>
+          {page === 'admin' ? <Admin /> : page === 'signin' ? <SignIn /> : <Account />}
+        </Suspense>
+      )}
     </div>
   )
 }
