@@ -58,6 +58,14 @@ app.get('/catalog', async (_req, res) => {
   res.json({ options, catalog })
 })
 
+// Works out who is signed in from the Authorization header (verified by Supabase).
+async function userIdFrom(req: Request): Promise<string | null> {
+  const header = req.headers.authorization
+  if (!writer || !header?.startsWith('Bearer ')) return null
+  const { data, error } = await writer.auth.getUser(header.slice(7))
+  return error ? null : data.user?.id ?? null
+}
+
 // Creates a booking. The database re-prices everything and validates the details.
 app.post('/bookings', async (req, res) => {
   if (!writer) return res.status(503).json({ error: 'Booking is not available yet' })
@@ -77,6 +85,13 @@ app.post('/bookings', async (req, res) => {
   if (error) {
     const bad = error.message.startsWith('invalid:')
     return res.status(bad ? 400 : 500).json({ error: bad ? error.message.slice(8).trim() : 'Could not create the booking' })
+  }
+
+  // If the customer is signed in, attach the booking to their account. A bad or missing
+  // token simply means a guest booking, which still succeeds.
+  const userId = await userIdFrom(req)
+  if (userId && data?.reference) {
+    await writer.from('bookings').update({ user_id: userId }).eq('reference', data.reference)
   }
   res.status(201).json(data)
 })
