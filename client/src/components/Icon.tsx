@@ -1,6 +1,6 @@
 export type IconName =
   | 'fold' | 'shirt' | 'iron' | 'drop' | 'bolt' | 'bed' | 'curtain' | 'shoe' | 'gem' | 'truck' | 'briefcase'
-  | 'cap' | 'box' | 'user' | 'mail' | 'home' | 'calendar' | 'shield' | 'check' | 'phone' | 'pin' | 'star' | 'arrow' | 'menu' | 'close'
+  | 'cap' | 'box' | 'user' | 'mail' | 'home' | 'calendar' | 'orders' | 'shield' | 'check' | 'phone' | 'pin' | 'star' | 'arrow' | 'menu' | 'close'
 
 const PATHS: Record<IconName, string> = {
   fold: 'M4 7l8-4 8 4-8 4-8-4z M4 12l8 4 8-4 M4 17l8 4 8-4',
@@ -25,6 +25,7 @@ const PATHS: Record<IconName, string> = {
   menu: 'M4 7h16 M4 12h16 M4 17h16',
   user: 'M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   mail: 'M3 6h18v12H3z M3 7l9 6 9-6',
+  orders: 'M9 4h6v3H9z M7 5H5v16h14V5h-2 M9 12h6 M9 16h4',
   home: 'M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6',
   calendar: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M12 13v4 M10 15h4',
   close: 'M6 6l12 12 M18 6L6 18',
