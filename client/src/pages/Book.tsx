@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { options as localOptions, catalog as localCatalog, naira, MIN_PIECES } from '../data/pricing'
 import { fetchCatalog, createBooking, type Catalog, type BookingResult } from '../api'
-import { phone } from '../data/content'
+import { SiteMenu } from '../components/SiteMenu'
 import { Pickup, Review, validate, initialInfo, type Info, type Line } from './Pickup'
 import { useCountUp } from '../ui'
 import { readAuthHint } from '../authHint'
@@ -93,7 +93,7 @@ export default function Book() {
   if (done) {
     return (
       <div className="bk">
-        <header className="bk-top"><a href="#/">Sparkling Laundry</a><a href={phone.href}>Call {phone.label}</a></header>
+        <header className="bk-top"><a href="#/">Sparkling Laundry</a><SiteMenu current="book" /></header>
         <main className="bk-main bk-done">
           <div className="bk-step">
             <span className="bk-badge" aria-hidden="true">✓</span>
@@ -114,7 +114,7 @@ export default function Book() {
     <div className="bk">
       <header className="bk-top">
         <a href="#/">Sparkling Laundry</a>
-        <a href={phone.href}>Call {phone.label}</a>
+        <SiteMenu current="book" />
       </header>
 
       <main className="bk-main">

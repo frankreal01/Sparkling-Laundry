@@ -3,7 +3,9 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../supabase'
 import { naira } from '../data/pricing'
 import { Icon } from '../components/Icon'
+import { TabBar } from '../components/TabBar'
 import '../auth.css'
+import '../orders.css'
 
 const LABEL: Record<string, string> = {
   booked: 'Booked', picked_up: 'Picked up', processing: 'Processing', ready: 'Ready',
@@ -70,6 +72,7 @@ export default function Account() {
             <button className="ac-out" onClick={() => supabase.auth.signOut().then(() => { window.location.hash = '#/' })}>Sign out</button>
           </div>
           <a className="ac-book" href="#/book"><span>Book a pickup</span><Icon name="arrow" size={20} /></a>
+          <a className="ac-track" href="#/orders"><span>Track my orders</span><Icon name="orders" size={20} /></a>
         </div>
       </header>
 
@@ -90,11 +93,7 @@ export default function Account() {
         )}
       </main>
 
-      <nav className="ac-nav" aria-label="Account">
-        <a href="#/"><Icon name="home" size={24} /><span>Home</span></a>
-        <a href="#/book"><Icon name="calendar" size={24} /><span>Book</span></a>
-        <a href="#/account" aria-current="page"><Icon name="user" size={24} /><span>Account</span></a>
-      </nav>
+      <TabBar active="account" />
     </div>
   )
 }

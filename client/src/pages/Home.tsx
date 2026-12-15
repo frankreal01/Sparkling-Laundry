@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { phone, serviceCards, benefits, coverage } from '../data/content'
-import { Icon } from '../components/Icon'
+import { Icon, type IconName } from '../components/Icon'
+import { HeroVideo } from '../components/HeroVideo'
 import { readAuthHint } from '../authHint'
 import { Reveal, useScrolled } from '../ui'
 import '../home.css'
 import '../auth.css'
-import hero from '../asset/hero.jpg'
+import '../hero-video.css'
+import '../menu.css'
 import trust from '../asset/trust.jpg'
 import servicesImg from '../asset/services.jpg'
 
+const DRAWER_ICONS: IconName[] = ['shirt', 'shield', 'pin', 'star']
 const NAV = [['Services', '#services'], ['Why Us', '#why'], ['Coverage', '#coverage'], ['Reviews', '#reviews']] as const
 
 export default function Home() {
@@ -53,14 +56,17 @@ export default function Home() {
       <div className={`hx-scrim${open ? ' open' : ''}`} onClick={close} />
       <aside id="hx-drawer" className={`hx-drawer${open ? ' open' : ''}`} aria-label="Menu">
         <button className="hx-close" aria-label="Close menu" onClick={close}><Icon name="close" size={24} /></button>
-        {NAV.map(([t, h]) => <a key={h} href={h} onClick={close}>{t}</a>)}
-        <a href={hint ? '#/account' : '#/signin'} onClick={close}>{hint ? 'My account' : 'Sign in'}</a>
+        <a href="#/" onClick={close}><Icon name="home" size={20} />Home</a>
+        {NAV.map(([t, h], i) => <a key={h} href={h} onClick={close}><Icon name={DRAWER_ICONS[i]} size={20} />{t}</a>)}
+        {hint && <a href="#/orders" onClick={close}><Icon name="orders" size={20} />My orders</a>}
+        <a href={hint ? '#/account' : '#/signin'} onClick={close}><Icon name="user" size={20} />{hint ? 'My account' : 'Sign in'}</a>
         <a className="hx-btn hx-primary hx-glow" href="#/book" onClick={close}>Book Now</a>
         <a className="hx-drawer-phone" href={phone.href}><Icon name="phone" size={18} /> {phone.label}</a>
       </aside>
 
       <main>
         <section className="hx-hero hx-dark">
+          <HeroVideo />
           <div className="hx-wrap hx-hero-grid">
             <div className="hx-hero-copy">
               <h1>Stay clean, stay sparkling.</h1>
@@ -70,7 +76,6 @@ export default function Home() {
                 <a className="hx-btn hx-ghost" href="#services">See Our Services</a>
               </div>
             </div>
-            <img className="hx-img hx-hero-img" src={hero} alt="Neatly folded white shirts in front of washing machines" />
           </div>
         </section>
 
