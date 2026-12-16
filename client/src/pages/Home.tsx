@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { phone, serviceCards, benefits, coverage } from '../data/content'
 import { Icon, type IconName } from '../components/Icon'
 import { HeroVideo } from '../components/HeroVideo'
+import { CoverageFinder } from '../components/CoverageFinder'
 import { readAuthHint } from '../authHint'
 import { Reveal, useScrolled } from '../ui'
 import '../home.css'
@@ -124,6 +125,7 @@ export default function Home() {
         <section id="coverage" className="hx-sec hx-soft">
           <div className="hx-wrap">
             <Reveal className="hx-head2"><h2>Where we collect and deliver</h2></Reveal>
+            <Reveal><CoverageFinder /></Reveal>
             <div className="hx-grid hx-areas">
               {coverage.areas.map(a => (
                 <Reveal key={a.name}><div className="hx-card hx-benefit"><span className="hx-ico"><Icon name="pin" /></span><h3>{a.name}</h3><p>{a.text}</p></div></Reveal>
