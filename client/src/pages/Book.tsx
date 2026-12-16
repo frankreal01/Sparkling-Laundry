@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { options as localOptions, catalog as localCatalog, naira, MIN_PIECES } from '../data/pricing'
 import { fetchCatalog, createBooking, type Catalog, type BookingResult } from '../api'
 import { SiteMenu } from '../components/SiteMenu'
+import { TabBar } from '../components/TabBar'
 import { Pickup, Review, validate, initialInfo, type Info, type Line } from './Pickup'
 import { useCountUp } from '../ui'
 import { readAuthHint } from '../authHint'
 import '../book.css'
+import '../auth.css'
 import '../book-api.css'
 
 const LABELS = ['Services', 'Items', 'Pickup', 'Review']
@@ -22,6 +24,7 @@ export default function Book() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState<BookingResult | null>(null)
+  const signedIn = !!readAuthHint()
 
   // Services and prices come from the database through the API.
   useEffect(() => {
@@ -92,7 +95,7 @@ export default function Book() {
 
   if (done) {
     return (
-      <div className="bk">
+      <div className={`bk${signedIn ? ' bk-has-tabs' : ''}`}>
         <header className="bk-top"><a href="#/">Sparkling Laundry</a><SiteMenu current="book" /></header>
         <main className="bk-main bk-done">
           <div className="bk-step">
@@ -106,12 +109,13 @@ export default function Book() {
             <a className="bk-cta" href="#/">Back to home</a>
           </div>
         </main>
+        {signedIn && <TabBar active="book" />}
       </div>
     )
   }
 
   return (
-    <div className="bk">
+    <div className={`bk${signedIn ? ' bk-has-tabs' : ''}`}>
       <header className="bk-top">
         <a href="#/">Sparkling Laundry</a>
         <SiteMenu current="book" />
@@ -230,6 +234,7 @@ export default function Book() {
           ? <button className="btn" disabled={!canGo} onClick={next}>Continue</button>
           : <button className="btn" disabled={submitting} onClick={submit}>{submitting ? 'Confirming…' : 'Confirm booking'}</button>}
       </div>
+      {signedIn && <TabBar active="book" />}
     </div>
   )
 }
