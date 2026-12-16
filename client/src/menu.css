@@ -9,3 +9,12 @@
 .sm-drawer :focus-visible,.sm-burger:focus-visible,.sm-close:focus-visible{outline:3px solid #2456D8;outline-offset:2px}
 /* Home drawer: icons beside each link */
 .hx-drawer{overflow-y:auto}.hx-drawer>a:not(.hx-btn){display:flex;align-items:center;gap:.85rem}.hx-drawer>a svg{color:var(--blue);flex:none}
+
+/* The booking header styles every link inside it white. IDs win over that, so the drawer stays readable. */
+#sm-drawer a{color:#101B35;font-size:1.05rem;font-weight:700}
+#sm-drawer a svg{color:#2456D8}
+#sm-drawer a[aria-current=page]{color:#2456D8}
+/* Signed-in tab bar on the booking page */
+.bk .ac-nav{--slate:#64748B;--line:#E3E8F1;--navy:#101B35;--blue:#2456D8;z-index:40}
+.bk.bk-has-tabs{padding-bottom:12.5rem}
+.bk.bk-has-tabs .bk-bar{bottom:calc(80px + env(safe-area-inset-bottom))}
