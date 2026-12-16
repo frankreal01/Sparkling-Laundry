@@ -34,3 +34,30 @@ export const coverage = {
   ],
   note: 'Not sure we reach you? Call us and we will confirm.',
 }
+
+// Places we collect and deliver across Awka metropolis, as supplied by the business.
+export const awkaAreas: string[] = [
+  'UNIZIK Temporary Site',
+  'UNIZIK Permanent Site',
+  'Aroma',
+  'Agu-Awka',
+  'Amikwo',
+  'Eke Awka / City Centre',
+  'Works Road',
+  'Zik Avenue',
+  'Arthur Eze Avenue',
+  'Ngozika Estate',
+  'doka Housing Estate',
+  'Awka GRA',
+  "Commissioners' Quarters",
+  'Iyiagu Estate',
+  'Millennium City',
+  'Brownwood Luxury Estate',
+  'AHOCOL Estate',
+  'Regina Caeli',
+  'UNIZIK Junction',
+  'Kwata Junction',
+  'Industrial Layout',
+  'Isuaniocha Road axis',
+  'Amawbia Junction',
+]
