@@ -5,11 +5,13 @@ import '../auth.css'
 
 type Mode = 'signin' | 'signup'
 const HOME = () => window.location.origin + '/'
+const phoneOk = (v: string) => { const n = v.replace(/\D/g, '').length; return n >= 10 && n <= 13 }
 const goAccount = () => window.location.replace(HOME() + '#/account')
 
 export default function SignIn() {
   const [mode, setMode] = useState<Mode>('signin')
   const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
@@ -59,12 +61,13 @@ export default function SignIn() {
     setError('')
     setNotice('')
     if (mode === 'signup' && name.trim().length < 2) { setError('Enter your name.'); return }
+    if (mode === 'signup' && !phoneOk(phone)) { setError('Enter a valid phone number.'); return }
     if (password.length < 8) { setError('Your password needs at least 8 characters.'); return }
     setBusy(true)
     if (mode === 'signup') {
       const { data, error: err } = await supabase.auth.signUp({
         email: email.trim(), password,
-        options: { data: { full_name: name.trim() }, emailRedirectTo: HOME() },
+        options: { data: { full_name: name.trim(), phone: phone.trim() }, emailRedirectTo: HOME() },
       })
       if (err) setError(friendly(err.message))
       else if (data.session) goAccount()
@@ -119,6 +122,7 @@ export default function SignIn() {
 
         <form onSubmit={submit} noValidate>
           {mode === 'signup' && <label>Full name<input autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>}
+          {mode === 'signup' && <label>Phone number<input type="tel" inputMode="tel" autoComplete="tel" placeholder="0801 234 5678" value={phone} onChange={e => setPhone(e.target.value)} /></label>}
           <label>Email<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
           <label>Password
             <span className="au-pw">

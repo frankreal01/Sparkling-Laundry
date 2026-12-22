@@ -37,6 +37,22 @@ export default function Book() {
   const options = data?.options ?? []
   const catalog = data?.catalog ?? {}
 
+  // Signed-in customers: fill in name, phone and email from their account.
+  useEffect(() => {
+    if (!readAuthHint()) return
+    let live = true
+    ;(async () => {
+      const { supabase } = await import('../supabase')
+      const { data: s } = await supabase.auth.getSession()
+      const user = s.session?.user
+      if (!user || !live) return
+      const { data: p } = await supabase.from('profiles').select('full_name,phone').eq('id', user.id).maybeSingle()
+      if (!live) return
+      setInfo(i => ({ ...i, name: i.name || p?.full_name || '', phone: i.phone || p?.phone || '', email: i.email || user.email || '' }))
+    })()
+    return () => { live = false }
+  }, [])
+
   // The cart: every selected service, its items, and one combined total.
   const chosen = options.filter(o => picked.includes(o.id))
   const priced = chosen.filter(o => catalog[o.id])
@@ -77,11 +93,12 @@ export default function Book() {
         token = (await supabase.auth.getSession()).data.session?.access_token
       }
       const result = await createBooking({
-        customer_name: info.name.trim(), customer_phone: info.phone.trim(),
+        customer_name: info.name.trim(), customer_phone: info.phone.trim(), customer_email: info.email.trim(),
         handover: info.handover, return_method: info.ret,
         area: needsAddress ? info.area.trim() : '', address: needsAddress ? info.address.trim() : '', notes: info.notes.trim(),
         schedule_type: info.when, scheduled_date: later ? info.date : null, scheduled_time: later ? info.time : null,
         is_recurring: info.repeat, repeat_frequency: info.repeat ? info.freq : null,
+        latitude: needsAddress ? info.lat : null, longitude: needsAddress ? info.lng : null,
         has_deep_stains: stain, services: picked, items,
       }, token)
       setDone(result)

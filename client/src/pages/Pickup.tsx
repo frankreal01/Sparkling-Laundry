@@ -1,16 +1,20 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useCountUp } from '../ui'
+import { Icon } from '../components/Icon'
+import { reverseGeocode } from '../api'
+import '../features.css'
 
 export type Info = {
   handover: 'pickup' | 'dropoff'; ret: 'deliver' | 'collect'; when: 'asap' | 'later'
   date: string; time: string; repeat: boolean; freq: string
-  name: string; phone: string; area: string; address: string; notes: string
+  name: string; phone: string; email: string; area: string; address: string; notes: string
+  lat: number | null; lng: number | null
 }
 export type Line = { service: string; name: string; qty: number; sub: number }
 
 export const initialInfo: Info = {
   handover: 'pickup', ret: 'deliver', when: 'asap', date: '', time: '',
-  repeat: false, freq: 'Weekly', name: '', phone: '', area: '', address: '', notes: '',
+  repeat: false, freq: 'Weekly', name: '', phone: '', email: '', area: '', address: '', notes: '', lat: null, lng: null,
 }
 const needsAddress = (i: Info) => i.handover === 'pickup' || i.ret === 'deliver'
 const today = () => new Date().toLocaleDateString('en-CA')
@@ -20,6 +24,7 @@ export function validate(i: Info) {
   if (i.name.trim().length < 2) e.name = 'Enter your name'
   const d = i.phone.replace(/\D/g, '')
   if (d.length < 10 || d.length > 13) e.phone = 'Enter a valid phone number'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.email.trim())) e.email = 'Enter a valid email address'
   if (needsAddress(i)) {
     if (!i.area.trim()) e.area = 'Enter your hostel or area'
     if (!i.address.trim()) e.address = 'Enter your room or street address'
@@ -49,11 +54,39 @@ function Choice<T extends string>({ legend, value, onChange, options }: {
   )
 }
 
-type TextKey = 'date' | 'time' | 'name' | 'phone' | 'area' | 'address' | 'notes'
-type FieldProps = { type?: string; min?: string; placeholder?: string; autoComplete?: string; inputMode?: 'tel'; rows?: number }
+type TextKey = 'date' | 'time' | 'name' | 'phone' | 'email' | 'area' | 'address' | 'notes'
+type FieldProps = { type?: string; min?: string; placeholder?: string; autoComplete?: string; inputMode?: 'tel' | 'email'; rows?: number }
 
 export function Pickup({ info, set, tried }: { info: Info; set: (p: Partial<Info>) => void; tried: boolean }) {
   const err: Partial<Record<keyof Info, string>> = tried ? validate(info) : {}
+  const [geo, setGeo] = useState<'idle' | 'busy' | 'ok' | 'err'>('idle')
+  const [geoMsg, setGeoMsg] = useState('')
+
+  // Asks the browser for the customer's location (they approve it), then looks up an address.
+  const locate = () => {
+    if (!('geolocation' in navigator)) { setGeo('err'); setGeoMsg('Your browser cannot share your location. Please type your address.'); return }
+    setGeo('busy')
+    setGeoMsg('')
+    navigator.geolocation.getCurrentPosition(
+      async pos => {
+        const { latitude, longitude, accuracy } = pos.coords
+        try {
+          const text = await reverseGeocode(latitude, longitude)
+          set({ lat: latitude, lng: longitude, address: text })
+          setGeoMsg(`Location added (accurate to about ${Math.round(accuracy)} m). Please check the address and add your room number.`)
+        } catch {
+          set({ lat: latitude, lng: longitude })
+          setGeoMsg('Your location is saved for our rider. Please type your address and room number.')
+        }
+        setGeo('ok')
+      },
+      e => {
+        setGeo('err')
+        setGeoMsg(e.code === 1 ? 'Location permission was denied. Turn it on in your browser settings, or type your address.' : 'We could not get your location. Please type your address.')
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    )
+  }
   const field = (id: TextKey, label: string, p: FieldProps = {}) => (
     <div className="bk-field">
       <label htmlFor={id}>{label}</label>
@@ -75,6 +108,10 @@ export function Pickup({ info, set, tried }: { info: Info; set: (p: Partial<Info
       {needsAddress(info) ? (
         <fieldset className="bk-fs">
           <legend>Where?</legend>
+          <button type="button" className="bk-locate" onClick={locate} disabled={geo === 'busy'}>
+            <Icon name="pin" size={20} />{geo === 'busy' ? 'Finding you…' : info.lat !== null ? 'Update my location' : 'Use my current location'}
+          </button>
+          {geoMsg && <p className={geo === 'err' ? 'bk-err' : 'bk-hint'} role="status">{geoMsg}</p>}
           {field('area', 'Hostel or area', { placeholder: 'e.g. your hostel name', autoComplete: 'address-level2' })}
           {field('address', 'Room or street address', { placeholder: 'Room number, street, landmark', autoComplete: 'street-address' })}
           <p className="bk-hint">Pickup and delivery charges apply outside the school hostels (Bus Stand and Ifite). We confirm the amount before you pay.</p>
@@ -105,6 +142,7 @@ export function Pickup({ info, set, tried }: { info: Info; set: (p: Partial<Info
         <legend>Your contact details</legend>
         {field('name', 'Full name', { autoComplete: 'name' })}
         {field('phone', 'Phone number', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0801 234 5678' })}
+        {field('email', 'Email address', { type: 'email', inputMode: 'email', autoComplete: 'email', placeholder: 'you@example.com' })}
         {field('notes', 'Notes for us (optional)', { rows: 3, placeholder: 'Gate, landmark, or anything we should know' })}
       </fieldset>
     </>
@@ -146,10 +184,11 @@ export function Review({ services, quotes, lines, total, stain, info, go, naira 
       <Sec title="Pickup and delivery" step={3}>
         <p>{info.handover === 'pickup' ? 'We pick up' : 'You drop off'} · {info.ret === 'deliver' ? 'We deliver' : 'You collect'}</p>
         {(info.handover === 'pickup' || info.ret === 'deliver') && <p>{info.address}, {info.area}</p>}
+        {info.lat !== null && <p>Current location added</p>}
         <p>{info.when === 'asap' ? 'As soon as possible' : `${fmtDate(info.date)} at ${fmtTime(info.time)}`}{info.repeat ? ` · Repeats ${info.freq.toLowerCase()}` : ''}</p>
       </Sec>
       <Sec title="Contact" step={3}>
-        <p>{info.name} · {info.phone}</p>{info.notes && <p>{info.notes}</p>}
+        <p>{info.name} · {info.phone}</p><p>{info.email}</p>{info.notes && <p>{info.notes}</p>}
       </Sec>
       <p className="bk-note">Tap Confirm booking to send your request. Online payment with Paystack is coming soon.</p>
     </>

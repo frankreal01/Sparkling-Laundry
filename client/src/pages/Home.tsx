@@ -3,6 +3,7 @@ import { phone, serviceCards, benefits, coverage } from '../data/content'
 import { Icon, type IconName } from '../components/Icon'
 import { HeroVideo } from '../components/HeroVideo'
 import { CoverageFinder } from '../components/CoverageFinder'
+import { Reviews } from '../components/Reviews'
 import { readAuthHint } from '../authHint'
 import { Reveal, useScrolled } from '../ui'
 import '../home.css'
@@ -138,7 +139,7 @@ export default function Home() {
         <section id="reviews" className="hx-sec">
           <div className="hx-wrap">
             <Reveal className="hx-head2"><h2>Customer reviews</h2></Reveal>
-            <Reveal><div className="hx-empty"><Icon name="star" size={26} /><strong>Reviews are coming soon</strong><p>We will share real feedback from real customers here.</p></div></Reveal>
+            <Reveal><Reviews /></Reveal>
           </div>
         </section>
 

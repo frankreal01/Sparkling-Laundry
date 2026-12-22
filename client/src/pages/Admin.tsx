@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../supabase'
 import { naira } from '../data/pricing'
 import '../admin.css'
+import '../features.css'
 
 const STATUSES = ['booked', 'picked_up', 'processing', 'ready', 'out_for_delivery', 'delivered', 'cancelled'] as const
 type Status = (typeof STATUSES)[number]
@@ -17,6 +18,7 @@ type Booking = {
   handover: string; return_method: string; area: string | null; address: string | null; notes: string | null
   schedule_type: string; scheduled_date: string | null; scheduled_time: string | null
   is_recurring: boolean; repeat_frequency: string | null; has_deep_stains: boolean; quote_services: string[]
+  customer_email: string | null; latitude: number | null; longitude: number | null
   estimated_total: number; final_total: number | null; status: Status; payment_status: Pay
   created_at: string; booking_items: Line[]
 }
@@ -86,7 +88,7 @@ function NoAccess({ email }: { email: string }) {
 }
 
 function Dashboard({ email }: { email: string }) {
-  const [tab, setTab] = useState<'orders' | 'prices'>('orders')
+  const [tab, setTab] = useState<'orders' | 'feedback' | 'customers' | 'prices'>('orders')
   return (
     <div className="ad">
       <header className="ad-top">
@@ -96,9 +98,11 @@ function Dashboard({ email }: { email: string }) {
       </header>
       <nav className="ad-tabs" aria-label="Sections">
         <button aria-pressed={tab === 'orders'} onClick={() => setTab('orders')}>Orders</button>
+        <button aria-pressed={tab === 'feedback'} onClick={() => setTab('feedback')}>Feedback</button>
+        <button aria-pressed={tab === 'customers'} onClick={() => setTab('customers')}>Customers</button>
         <button aria-pressed={tab === 'prices'} onClick={() => setTab('prices')}>Prices</button>
       </nav>
-      <main className="ad-main">{tab === 'orders' ? <Orders /> : <Prices />}</main>
+      <main className="ad-main">{tab === 'orders' ? <Orders /> : tab === 'feedback' ? <Feedback /> : tab === 'customers' ? <Customers /> : <Prices />}</main>
     </div>
   )
 }
@@ -170,6 +174,10 @@ function OrderCard({ b, onSaved }: { b: Booking; onSaved: (b: Booking) => void }
       {open && (
         <div className="ad-detail">
           <p><a href={`tel:${b.customer_phone}`}>{b.customer_phone}</a></p>
+          {b.customer_email && <p><a href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>}
+          {b.latitude !== null && b.longitude !== null && (
+            <p><a href={`https://www.google.com/maps?q=${b.latitude},${b.longitude}`} target="_blank" rel="noreferrer">Open the customer's pinned location in Maps</a></p>
+          )}
           <p>{b.handover === 'pickup' ? 'We pick up' : 'Customer drops off'} · {b.return_method === 'deliver' ? 'We deliver' : 'Customer collects'}</p>
           {needsAddress && <p>{b.address}, {b.area}</p>}
           <p>{b.schedule_type === 'asap' ? 'As soon as possible' : `${b.scheduled_date} at ${b.scheduled_time?.slice(0, 5)}`}{b.is_recurring ? ` · Repeats ${b.repeat_frequency?.toLowerCase()}` : ''}</p>
@@ -262,5 +270,165 @@ function PriceRow({ p }: { p: Price }) {
         {msg && <span className={msg === 'Saved' ? 'ad-ok' : 'ad-error'} role="status">{msg}</span>}
       </div>
     </div>
+  )
+}
+
+type Rev = {
+  id: string; author_name: string; rating: number; comment: string; verified: boolean
+  status: 'pending' | 'approved' | 'hidden'; created_at: string
+}
+
+function Feedback() {
+  const [rows, setRows] = useState<Rev[]>([])
+  const [filter, setFilter] = useState<Rev['status'] | 'all'>('pending')
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [adding, setAdding] = useState(false)
+  const [name, setName] = useState('')
+  const [stars, setStars] = useState('5')
+  const [text, setText] = useState('')
+  const [msg, setMsg] = useState('')
+
+  const load = useCallback(async () => {
+    setState('loading')
+    const { data, error } = await supabase.from('reviews').select('id,author_name,rating,comment,verified,status,created_at').order('created_at', { ascending: false })
+    if (error) { setState('error'); return }
+    setRows((data ?? []) as Rev[])
+    setState('ready')
+  }, [])
+  useEffect(() => { void load() }, [load])
+
+  const setStatus = async (r: Rev, status: Rev['status']) => {
+    const { error } = await supabase.from('reviews').update({ status }).eq('id', r.id)
+    if (!error) setRows(rs => rs.map(x => (x.id === r.id ? { ...x, status } : x)))
+  }
+  const remove = async (r: Rev) => {
+    if (!window.confirm(`Delete the review from ${r.author_name}? This cannot be undone.`)) return
+    const { error } = await supabase.from('reviews').delete().eq('id', r.id)
+    if (!error) setRows(rs => rs.filter(x => x.id !== r.id))
+  }
+  const add = async () => {
+    setMsg('')
+    if (name.trim().length < 2 || text.trim().length < 10) { setMsg('Enter a name and a review of at least 10 characters.'); return }
+    const { error } = await supabase.from('reviews').insert({ author_name: name.trim(), rating: Number(stars), comment: text.trim(), status: 'approved', verified: false })
+    if (error) { setMsg('Could not add the review.'); return }
+    setName(''); setText(''); setStars('5'); setAdding(false)
+    void load()
+  }
+
+  const shown = filter === 'all' ? rows : rows.filter(r => r.status === filter)
+  const count = (s: Rev['status']) => rows.filter(r => r.status === s).length
+  return (
+    <>
+      <div className="ad-bar">
+        <h2>Customer feedback <span className="ad-muted">({rows.length})</span></h2>
+        <button className="ad-ghost" onClick={() => setAdding(a => !a)}>{adding ? 'Close' : 'Add a review'}</button>
+      </div>
+      <p className="ad-muted">Only approved reviews show on the website, newest first, up to ten at a time.</p>
+      {adding && (
+        <div className="ad-card ad-addrev">
+          <p className="ad-muted">Add a review a real customer gave you, for example by message. Only add ones you have permission to share.</p>
+          <label>Customer name<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Chidi O." /></label>
+          <label>Rating<select value={stars} onChange={e => setStars(e.target.value)}>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} stars</option>)}</select></label>
+          <label>Review<textarea rows={4} value={text} onChange={e => setText(e.target.value)} /></label>
+          {msg && <p className="ad-error" role="alert">{msg}</p>}
+          <button className="ad-btn" onClick={add}>Add and publish</button>
+        </div>
+      )}
+      <div className="ad-chips" role="group" aria-label="Filter reviews">
+        {(['pending', 'approved', 'hidden'] as const).map(s => <button key={s} aria-pressed={filter === s} onClick={() => setFilter(s)}>{s[0].toUpperCase() + s.slice(1)} {count(s) || ''}</button>)}
+        <button aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+      </div>
+      {state === 'loading' && <p className="ad-center">Loading feedback…</p>}
+      {state === 'error' && <p className="ad-error" role="alert">Could not load feedback.</p>}
+      {state === 'ready' && shown.length === 0 && <p className="ad-empty">Nothing here yet.</p>}
+      {shown.map(r => (
+        <article className="ad-card ad-rev" key={r.id}>
+          <div className="ad-bar">
+            <span><strong>{r.author_name}</strong>{r.verified && <span className="ad-pill"> Verified customer</span>}<small>{when(r.created_at)}</small></span>
+            <span className={`ad-pill ad-rs-${r.status}`}>{r.status}</span>
+          </div>
+          <p className="ad-stars" aria-label={`${r.rating} out of 5`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</p>
+          <p>{r.comment}</p>
+          <div className="ad-actions">
+            {r.status !== 'approved' && <button className="ad-btn ad-small" onClick={() => setStatus(r, 'approved')}>Approve</button>}
+            {r.status !== 'hidden' && <button className="ad-ghost" onClick={() => setStatus(r, 'hidden')}>Hide</button>}
+            <button className="ad-ghost ad-danger" onClick={() => remove(r)}>Delete</button>
+          </div>
+        </article>
+      ))}
+    </>
+  )
+}
+
+type Contact = { name: string; phone: string; email: string; account: boolean; orders: number; last: string }
+
+function Customers() {
+  const [rows, setRows] = useState<Contact[]>([])
+  const [q, setQ] = useState('')
+  const [note, setNote] = useState('')
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+
+  useEffect(() => {
+    Promise.all([
+      supabase.from('profiles').select('id,email,full_name,phone,created_at'),
+      supabase.from('bookings').select('customer_name,customer_phone,customer_email,created_at').order('created_at', { ascending: false }).limit(2000),
+    ]).then(([p, b]) => {
+      if (p.error || b.error) { setState('error'); return }
+      const key = (v: string) => v.replace(/\D/g, '').slice(-10)
+      const map = new Map<string, Contact>()
+      for (const x of p.data ?? []) {
+        map.set(x.phone ? key(x.phone) : `id:${x.id}`, { name: x.full_name ?? '', phone: x.phone ?? '', email: x.email ?? '', account: true, orders: 0, last: x.created_at })
+      }
+      for (const x of b.data ?? []) {
+        const k = key(x.customer_phone)
+        const c = map.get(k) ?? { name: x.customer_name, phone: x.customer_phone, email: x.customer_email ?? '', account: false, orders: 0, last: x.created_at }
+        c.orders += 1
+        if (!c.email && x.customer_email) c.email = x.customer_email
+        if (x.created_at > c.last) c.last = x.created_at
+        map.set(k, c)
+      }
+      setRows([...map.values()].sort((a, c) => (a.last < c.last ? 1 : -1)))
+      setState('ready')
+    })
+  }, [])
+
+  const term = q.trim().toLowerCase()
+  const shown = term ? rows.filter(r => `${r.name} ${r.phone} ${r.email}`.toLowerCase().includes(term)) : rows
+  const phones = shown.map(r => r.phone).filter(Boolean)
+
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(phones.join('\n')); setNote(`Copied ${phones.length} numbers.`) } catch { setNote('Could not copy. Use Download instead.') }
+  }
+  const download = () => {
+    const esc = (s: string) => `"${s.replace(/"/g, '""')}"`
+    const csv = ['Name,Phone,Email,Type,Orders'].concat(shown.map(r => [r.name, r.phone, r.email, r.account ? 'Account' : 'Guest', String(r.orders)].map(esc).join(','))).join('\n')
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'sparkling-customers.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <>
+      <div className="ad-bar"><h2>Customers <span className="ad-muted">({rows.length})</span></h2></div>
+      <p className="ad-muted">Everyone who signed up or booked, with phone numbers collected in one place.</p>
+      <label className="ad-search">Search<input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Name, phone or email" /></label>
+      <div className="ad-actions">
+        <button className="ad-btn ad-small" onClick={copy} disabled={!phones.length}>Copy numbers</button>
+        <button className="ad-ghost" onClick={download} disabled={!shown.length}>Download CSV</button>
+        {note && <span className="ad-ok" role="status">{note}</span>}
+      </div>
+      {state === 'loading' && <p className="ad-center">Loading customers…</p>}
+      {state === 'error' && <p className="ad-error" role="alert">Could not load customers.</p>}
+      {state === 'ready' && shown.length === 0 && <p className="ad-empty">No customers yet.</p>}
+      {shown.map((c, i) => (
+        <article className="ad-card ad-cust" key={c.phone + c.email + i}>
+          <span><strong>{c.name || 'No name'}</strong><small>{c.phone ? <a href={`tel:${c.phone}`}>{c.phone}</a> : 'No phone yet'}{c.email ? ` · ${c.email}` : ''}</small></span>
+          <span className="ad-end"><span className="ad-pill">{c.account ? 'Account' : 'Guest'}</span><small>{c.orders} {c.orders === 1 ? 'order' : 'orders'}</small></span>
+        </article>
+      ))}
+    </>
   )
 }
