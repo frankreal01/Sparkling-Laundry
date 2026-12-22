@@ -7,6 +7,7 @@ const Admin = lazy(() => import('./pages/Admin'))
 const SignIn = lazy(() => import('./pages/SignIn'))
 const Account = lazy(() => import('./pages/Account'))
 const Orders = lazy(() => import('./pages/Orders'))
+const Review = lazy(() => import('./pages/Review'))
 
 export default function App() {
   const [route, setRoute] = useState<string>(window.location.hash)
@@ -29,13 +30,14 @@ export default function App() {
     : route === '#/signin' ? 'signin'
     : route === '#/account' ? 'account'
     : route === '#/orders' ? 'orders'
+    : route === '#/review' ? 'review'
     : route === '#/book' ? 'book' : 'home'
 
   return (
     <div key={page} className="page">
       {page === 'home' ? <Home /> : page === 'book' ? <Book /> : (
         <Suspense fallback={<p style={{ padding: '2rem' }}>Loading…</p>}>
-          {page === 'admin' ? <Admin /> : page === 'signin' ? <SignIn /> : page === 'orders' ? <Orders /> : <Account />}
+          {page === 'admin' ? <Admin /> : page === 'signin' ? <SignIn /> : page === 'orders' ? <Orders /> : page === 'review' ? <Review /> : <Account />}
         </Suspense>
       )}
     </div>

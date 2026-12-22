@@ -1,0 +1,38 @@
+/* Use my current location (booking) */
+.bk .bk-locate{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:52px;margin:0 0 1rem;border:2px solid var(--blue);border-radius:14px;background:#fff;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;transition:background-color .2s,color .2s}
+.bk .bk-locate:hover:not(:disabled){background:var(--blue);color:#fff}.bk .bk-locate:disabled{opacity:.6;cursor:wait}
+
+/* Reviews on Home */
+.hx .rvw-sum{margin:0 0 1rem;color:#475569}.hx .rvw-sum strong{font-size:1.6rem;color:#101B35}.hx .rvw-sum span{color:#F5A524}
+.hx .rvw-note{color:#64748B}
+.hx .rvw-track{display:flex;gap:1rem;margin:0 -1.25rem;padding:.2rem 1.25rem 1rem;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hx .rvw-card{flex:0 0 min(84%,340px);scroll-snap-align:start;display:flex;flex-direction:column;padding:1.3rem;background:#fff;border:1px solid #E3E8F1;border-radius:20px;box-shadow:0 1px 2px rgba(11,27,77,.05),0 8px 24px rgba(11,27,77,.05)}
+.hx .rvw-stars{margin:0;color:#F5A524;font-size:1.15rem;letter-spacing:.1em}
+.hx .rvw-text{margin:.6rem 0 1rem;color:#334155;flex:1}
+.hx .rvw-by{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin:0}.hx .rvw-by small{color:#64748B;margin-left:auto}
+.hx .rvw-badge{padding:.15rem .55rem;border-radius:99px;background:#DDF6E8;color:#106A3A;font-size:.74rem;font-weight:800}
+.hx .rvw-cta{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:1rem;padding:0 1.6rem;border:2px solid #2456D8;border-radius:12px;color:#2456D8;font-weight:800;transition:background-color .2s,color .2s}
+.hx .rvw-cta:hover{background:#2456D8;color:#fff}
+@media (min-width:900px){.hx .rvw-track{flex-wrap:wrap;overflow:visible;margin:0;padding:.2rem 0 1rem}.hx .rvw-card{flex:0 0 calc((100% - 2rem)/3)}}
+
+/* Review page */
+.au .rv-stars{display:flex;gap:.3rem;margin:.8rem 0}
+.au .rv-stars button{width:48px;height:48px;border:0;border-radius:12px;background:#F3F5F9;color:#C5CFE0;font-size:1.7rem;cursor:pointer;transition:color .15s,transform .15s}
+.au .rv-stars button.on{color:#F5A524}.au .rv-stars button:active{transform:scale(.9)}
+.au textarea{display:block;width:100%;margin-top:.35rem;padding:.8rem 1rem;border:2px solid #dbe5f7;border-radius:14px;background:#fff;font:inherit;color:var(--navy);resize:vertical}
+.au textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(36,86,216,.15)}
+.au .rv-count{margin:-.5rem 0 .6rem;text-align:right;font-size:.8rem}
+.au .rv-btn{text-decoration:none}.au .rvw-stars{margin:.5rem 0;color:#F5A524;font-size:1.3rem;letter-spacing:.1em}
+
+/* Account */
+.ac .ac-phone{margin:0 0 1rem;padding:1.1rem 1.2rem;background:#fff;border:2px solid var(--blue);border-radius:18px}
+.ac .ac-phone h2{margin-top:0}.ac .ac-phone input{display:block;width:100%;min-height:52px;margin:.8rem 0;padding:.7rem 1rem;border:2px solid #dbe5f7;border-radius:14px;font:inherit;color:var(--navy)}
+.ac .ac-reviewlink{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--blue);border-radius:14px;background:#fff;color:var(--blue);font-weight:800;text-decoration:none}
+
+/* Admin: feedback and customers */
+.ad .ad-stars{margin:.2rem 0;color:#F5A524;letter-spacing:.1em}
+.ad .ad-rev,.ad .ad-cust,.ad .ad-addrev{padding:1rem 1.1rem}.ad .ad-cust{display:flex;justify-content:space-between;gap:1rem;align-items:center}
+.ad .ad-cust strong{display:block}.ad .ad-cust a{color:var(--blue);font-weight:700}
+.ad .ad-rs-pending{background:#FFF4D6;color:#8A5A00}.ad .ad-rs-approved{background:#DDF6E8;color:#106A3A}.ad .ad-rs-hidden{background:#EEF1F6;color:#475569}
+.ad .ad-danger{color:#B42318;border-color:#FDA29B}.ad textarea{display:block;width:100%;margin-top:.3rem;padding:.7rem .9rem;border:2px solid #dbe5f7;border-radius:12px;font:inherit}
+.ad .ad-search{margin:.8rem 0}.ad .ad-addrev label{margin-top:.8rem}
